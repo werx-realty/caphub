@@ -1,4 +1,4 @@
-import {FONTS,LANGS,lname,NOSP,COLORS,ACC,BASE,TPL,LABELS,ANIMS,RATIOS} from './data.js';
+import {FONTS,FONTG,LANGS,lname,NOSP,COLORS,ACC,BASE,TPL,LABELS,ANIMS,RATIOS} from './data.js';
 import {buildPages,drawPage,drawLabel,drawFrame} from './draw.js';
 import {transcribe,translate,prepTranslator,stopAI} from './ai.js';
 import {Rnnoise} from '@shiguredo/rnnoise-wasm';
@@ -41,7 +41,19 @@ function swatch(v,f,cols=COLORS,none){return h('div.sw',{},none&&h('button.no'+(
 function slider(n,v,a,b,st,f,u='',end){const o=h('output',{},Math.round(v*100)/100+u);const i=h('input',{type:'range',min:a,max:b,step:st,value:v,'aria-label':n,oninput:()=>{pv();o.textContent=Math.round(i.value*100)/100+u;f(+i.value)},onchange:()=>end?end():commit()});const pv=()=>i.style.setProperty('--v',(i.value-a)/(b-a)*100+'%');i.value=v;pv();return h('div.f',{},h('label',{},n,o),i)}
 const toggle=(n,v,f)=>h('label.tog',{},n,h('input',{type:'checkbox',checked:v,onchange:e=>f(e.target.checked)}));
 const pick=(n,opts,v,f)=>{const s=h('select.inp',{'aria-label':n,onchange:()=>f(s.value)},opts.map(([k,t])=>h('option',{value:k},t)));s.value=v;return h('div.f',{},h('label',{},n),s)};
-const fontGrid=(v,f)=>h('div.tg',{},FONTS.map(x=>h('button.ftile'+(x==v?'.on':''),{style:`font-family:"${x}"`,onclick:()=>f(x)},x)));
+// ---- fonts: built in ones by style, plus the person's own files
+let MYF=[],fCat='All';
+async function regFont(o){const ff=new FontFace(o.name,o.data);await ff.load();document.fonts.add(ff);dirty=true}
+async function loadFonts(){try{MYF=await DB.getM('my-fonts')||[]}catch{MYF=[]}for(const o of MYF)await regFont(o).catch(()=>{})}
+// font downloads usually come zipped, so look inside
+async function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw new Error('bad zip');let p=d.getUint32(e+16,true);const n=d.getUint16(e+10,true),out=[];for(let i=0;i<n&&d.getUint32(p,true)==0x02014b50;i++){const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),kl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));if(/\.(otf|ttf|woff2?)$/i.test(name)&&!/(^|\/)(__MACOSX|\._)/.test(name)){const s=lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true),raw=buf.slice(s,s+cs);out.push({name,data:m?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer():raw})}p+=46+nl+xl+kl}return out}
+function addFonts(done){const i=h('input',{type:'file',multiple:true,accept:TOUCH?'':'.zip,.otf,.ttf,.woff,.woff2',onchange:async()=>{let list=[],bad=0;for(const f of i.files){try{const b=await f.arrayBuffer();if(/\.zip$/i.test(f.name))list.push(...await unzip(b));else list.push({name:f.name,data:b})}catch{bad++}}
+ const seen={};for(const x of list){const n=x.name.split('/').pop().replace(/\.[^.]+$/,'').replace(/["\\]/g,'').replace(/[-_]+/g,' ').trim().slice(0,40);const t=/\.otf$/i.test(x.name)?3:/\.ttf$/i.test(x.name)?2:1;if(n&&(!seen[n]||seen[n].t<t))seen[n]={name:n,data:x.data,t}}
+ const add=[];for(const n of Object.keys(seen).sort((a,b)=>/regular/i.test(b)-/regular/i.test(a))){const o={name:FONTS.includes(n)?n+' (mine)':n,data:seen[n].data};try{await regFont(o);add.push(o)}catch{bad++}}
+ if(!add.length)return toast('No font found in that file. Use an OTF, TTF or WOFF file, or the ZIP it came in.');MYF=[...add,...MYF.filter(o=>!add.some(a=>a.name==o.name))];try{await DB.putM('my-fonts',MYF)}catch{toast('Added for now, but there was no room to save it.')}fCat='My fonts';toast(add.length==1?add[0].name+' added':add.length+' fonts added');done(add[0].name)}});i.click()}
+function fontGrid(v,f){const w=h('div'),ft=(x,del)=>{const b=h('button.ftile'+(x==v?'.on':''),{style:`font-family:"${x}";font-size:${x.length>17?13:x.length>12?15:18}px`,title:x,onclick:()=>f(x)},x);return del?withDel(b,async()=>{MYF=MYF.filter(o=>o.name!=x);await DB.putM('my-fonts',MYF);draw()}):b};
+ const draw=()=>{const cats=['All',...Object.keys(FONTG),'My fonts'];const c=h('div.chips',{style:'padding:0 0 12px'},cats.map(n=>h('button'+(fCat==n?'.on':''),{onclick:()=>{const x=c.scrollLeft;fCat=n;draw();w.firstChild.nextSibling.scrollLeft=x}},n)));
+  put(w,h('button.btn.wide',{style:'margin-bottom:12px',onclick:()=>addFonts(f)},ico('file-up'),'Add your own font'),c,fCat=='My fonts'&&!MYF.length?h('p.note',{},'Fonts you add show up here, in every project on this device. You can pick the ZIP file just as it downloaded.'):h('div.tg',{},(fCat=='All'||fCat=='My fonts')&&MYF.map(o=>ft(o.name,fCat=='My fonts')),fCat!='My fonts'&&(fCat=='All'?FONTS:FONTG[fCat]).map(x=>ft(x))))};draw();return w}
 // ---- state
 let P=null,pages=[],bgImg=null,url='',t=0,sel=null,tab='style',panelOpen=true,tool='select',zoom=1,pps=170,muted=false,playing=false,dirty=true,hits={texts:{}},undo=[],redo=[],last='',thumbs=[],blob=null;
 let base={a:0,b:0},cs=0;let abuf=null,abufP=null,clean=null,cleaning=false,AC=null,node=null,gain=null;
@@ -273,4 +285,4 @@ async function render(){pause();if(!('VideoEncoder'in window))return toast('This
 // ---- keys
 addEventListener('keydown',e=>{if(e.key=='Escape'){const m=$('#modals').lastChild;if(m&&!m.lock)return m.close()}if(!P||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!='range'&&e.target.type!='checkbox'||$('#modals').children.length)return;if(e.code=='Space'){e.preventDefault();e.target.blur?.();playing?pause():play()}else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()=='z'){e.preventDefault();e.shiftKey?hist(redo,undo):hist(undo,redo)}else if(EX.open)return;else if(e.key.toLowerCase()=='s'&&!e.metaKey&&!e.ctrlKey)cutHere();else if(e.key=='Delete'||e.key=='Backspace')del();else if(e.key=='ArrowLeft'){pause();seek(t-.1)}else if(e.key=='ArrowRight'){pause();seek(t+.1)}});
 addEventListener('beforeunload',()=>{if(P)flush()});addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
-applyUI();navigator.storage?.persist?.();Promise.all(FONTS.concat('Inter').map(f=>document.fonts.load(`40px "${f}"`))).finally(()=>{home();loop()});
+applyUI();navigator.storage?.persist?.();Promise.all([loadFonts(),...FONTS.map(f=>document.fonts.load(`40px "${f}"`))]).finally(()=>{home();loop()});

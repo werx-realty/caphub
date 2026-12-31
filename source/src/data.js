@@ -1,4 +1,6 @@
-export const FONTS=['Anton','Montserrat','Poppins','Inter','Bebas Neue','Archivo Black','Oswald','Bangers','Luckiest Guy','Titan One','Righteous','Space Grotesk','Playfair Display','DM Serif Display','Permanent Marker','Caveat','Pacifico','Lobster'];
+import FG from '../fonts.json';
+export const FONTG=FG;
+export const FONTS=Object.values(FG).flat();
 export const LANGS='en es tl fr de it pt nl zh ja ko vi id ms th hi ur bn ta te ar fa he tr ru uk pl cs sk ro hu el bg hr sr sv no da fi ca sw'.split(' ');
 const dn=new Intl.DisplayNames(['en'],{type:'language'});
 export const lname=c=>c==='tl'?'Filipino (Tagalog)':dn.of(c);
