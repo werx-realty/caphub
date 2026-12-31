@@ -139,3 +139,12 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .flat #turn{display:grid;place-items:center;position:fixed;inset:0;z-index:200;background:var(--bg);font-size:20px;font-weight:700}
 .phone .selb i{width:30px;height:30px}.phone .selb i svg{width:15px;height:15px}.phone .selb .tl{left:-24px;top:-22px}.phone .selb .tr{right:-24px;top:-22px}.phone .selb .bl{left:-24px;bottom:-22px}.phone .selb .br{right:-24px;bottom:-22px}
 .phone #ex aside>*{flex:none}.phone #toast{bottom:auto;top:calc(62px + env(safe-area-inset-top))}
+
+#pv{position:fixed;inset:0;z-index:60;background:#000;display:grid;grid-template-rows:minmax(0,1fr) auto;color:#fff}
+.pvs{display:grid;place-items:center;min-height:0;min-width:0;overflow:hidden;cursor:pointer;margin:16px 16px 0}.pvs canvas{display:block;border-radius:8px}
+.pvb{display:flex;align-items:center;gap:14px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));max-width:900px;width:100%;margin:0 auto}.pvb .t{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.pvb input{flex:1;--p3:#4b515d}
+.pvx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:52px;height:52px;border-radius:50%;background:#fff;color:#10131a;display:grid;place-items:center;box-shadow:0 2px 14px #0009}.pvx svg.i{width:26px;height:26px;stroke-width:2.6}
+.pvp{display:none}.phone .pvp{display:inline-flex}.phone .pvd{display:none}.phone .pvs{margin:calc(6px + env(safe-area-inset-top)) 6px 0}
+.upt{height:120px;background:repeating-conic-gradient(#8a909c 0 25%,#a3a9b4 0 50%) 0 0/20px 20px}.upt img{width:100%;height:100%;object-fit:contain;padding:8px;display:block}
+.pos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:210px}.pos button{height:44px;border-radius:8px;background:var(--p2);position:relative}.pos button:hover{background:var(--p3)}.pos button:after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:3px;background:var(--mu)}
+.phone #pbar{gap:6px}.phone .pvp{padding:0 9px;gap:5px;font-size:13px}.phone .pvp svg.i{width:16px;height:16px}

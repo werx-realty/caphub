@@ -5,6 +5,9 @@ const mk=()=>document.createElement('canvas');let SN,SM;
 export const FX=[];const BY={};
 const D=(id,name,cat,dur,fields,o)=>{const d={id,name,cat,dur,fields,...o};FX.push(d);BY[id]=d};
 export const fxDef=id=>BY[id];
+// the person's own pictures: IMGS holds the loaded ones by id
+export const IMGS={};
+BY.img={id:'img',name:'Picture',cat:'My uploads',dur:0,fields:null,own:1,post(g,f){const im=IMGS[f.img];if(!im)return;const{c,W,H,u,t,O}=g,s=380*u/Math.max(im.width,im.height),w=im.width*s,h=im.height*s,an=f.anim||'none',q=t/.5;let a=1,z=1,dy=0;const out=an=='none'?1:O;if(an=='fade')a=eo(q);if(an=='pop'){a=cl(q*4);z=Math.max(.01,eb(q))}if(an=='up'){a=eo(q);dy=(1-eo(q))*160*u}g.add(W/2-w/2,H/2-h/2,w,h);c.save();c.translate(W/2,H/2+dy);c.scale(z,z);c.globalAlpha=a*out*(f.k??1);if(f.round){c.beginPath();c.roundRect(-w/2,-h/2,w,h,Math.min(w,h)*f.round/2);c.clip()}c.imageSmoothingQuality='high';c.drawImage(im,-w/2,-h/2,w,h);c.restore()}};
 export const FXCATS=['All','Showcase','Listing','Titles','Name tags','Call to action','Frames','Camera','Transitions','Light and film','Color'];
 const lum=h=>{const n=parseInt(h.slice(1,7),16);return((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)};
 const on=h=>lum(h)>165?'#10131a':'#ffffff';
@@ -307,4 +310,4 @@ Z('z7','Cloud puff',{c1:'#ffffff',post(g){const{W,H,c}=g,q=g.t/g.T,m=Math.max(W,
 Z('z8','Pixel dissolve',{pre(g){const{W,H,c,img}=g,p=Math.sin(g.t/g.T*Math.PI),n=Math.max(5,Math.round(160*Math.pow(1-p,2)+5));SM??=mk();SM.width=n;SM.height=Math.max(5,Math.round(n*H/W));SM.getContext('2d').drawImage(img,0,0,SM.width,SM.height);c.imageSmoothingEnabled=false;c.drawImage(SM,0,0,W,H);c.imageSmoothingEnabled=true}},.9);
 // ------- running them
 export function fxPre(c,W,H,list,t){for(const f of list){const d=BY[f.type];if(!d?.pre||f.hide||t<f.t0||t>=f.t1)continue;SN??=mk();if(SN.width!=W||SN.height!=H){SN.width=W;SN.height=H}const s=SN.getContext('2d');s.setTransform(1,0,0,1,0,0);s.globalCompositeOperation='copy';s.drawImage(c.canvas,0,0);s.globalCompositeOperation='source-over';c.save();const g=G(c,W,H,f,d,t);g.img=SN;d.pre(g);c.restore();c.letterSpacing='0px'}}
-export function fxPost(c,W,H,list,t,hits){for(const f of list){const d=BY[f.type];if(!d?.post||f.hide||t<f.t0||t>=f.t1)continue;c.save();const g=G(c,W,H,f,d,t),s=f.scale||1;if(!d.tr&&!d.all&&d.cat!='Frames'){c.translate((f.x??.5)*W,(f.y??.5)*H);c.scale(s,s);c.translate(-W/2,-H/2)}d.post(g);c.restore();c.letterSpacing='0px';const b=g.box;if(b&&hits)hits[f.id]={cx:(f.x??.5)*W+((b[0]+b[2])/2-W/2)*s,cy:(f.y??.5)*H+((b[1]+b[3])/2-H/2)*s,w:(b[2]-b[0])*s,h:(b[3]-b[1])*s,rot:0}}}
+export function fxPost(c,W,H,list,t,hits){for(const f of[...list.filter(x=>x.type!='img'),...list.filter(x=>x.type=='img')]){const d=BY[f.type];if(!d?.post||f.hide||t<f.t0||t>=f.t1)continue;c.save();const g=G(c,W,H,f,d,t),s=f.scale||1;if(!d.tr&&!d.all&&d.cat!='Frames'){c.translate((f.x??.5)*W,(f.y??.5)*H);if(f.rot)c.rotate(f.rot);c.scale(s,s);c.translate(-W/2,-H/2)}d.post(g,f);c.restore();c.letterSpacing='0px';const b=g.box;if(b&&hits)hits[f.id]={cx:(f.x??.5)*W+((b[0]+b[2])/2-W/2)*s,cy:(f.y??.5)*H+((b[1]+b[3])/2-H/2)*s,w:(b[2]-b[0])*s,h:(b[3]-b[1])*s,rot:f.rot||0}}}
